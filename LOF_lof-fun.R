@@ -14,23 +14,21 @@ lof_fun <- function(data, minpts) {
   # for each point get k-distance 
   kds <- knn_results$nn.dist[ , minpts + 1] # k-th column of distances(they are in order of smallest to largest)
   
+  # grid of points and every possible other point 
+  pts <- expand.grid(1:nrow(data), 1:nrow(data))
+  rds <- matrix(rep(0, nrow(data)^2), nrow = nrow(data)) # store 
   
-  grid <- expand.grid(1:nrow(data), 1:nrow(data))
-  print(grid)
-  
-  
-  # for each point get read-distance(p, o) 
-  # where o is in the k-distance neighbourhood of p 
-  rds <- matrix(rep(0, nrow(data)^2), nrow = nrow(data))
-  for (i in 1:nrow(data)) { # for each point 
-    for (j in 1:nrow(data)) { # and each point 
-      if (i %in% knns[j, ]) { # if the point is in the other point's k-distance neighbourhood
-        rd <- kds[j] # then the read-distance is the k-distance of the other point
-      } else { # otherwise it's the euclidean distance between the two points 
-        rd <- dist(rbind(data[i, ], data[j, ]))
-      }
-      rds[i, j] <- rd
+  # for each pair of points (1, 2) get reach-distance(1, 2) 
+  for(i in 1:nrow(pts)) { # for each pair of points 
+    # if point 1 is in k distance neighbourhood of point 2 
+    if (pts[i, 1] %in% knns[pts[i, 2], ]) { 
+      # read-distance is the k-distance of point 2 
+      rd <- kds[pts[i, 2]]
+    } else {
+      # otherwise it's the euclidean distance between the two points 
+      rd <- dist(rbind(data[pts[i, 1],], data[pts[i, 2],]))
     }
+    rds[pts[i, 1], pts[i, 2]] <- rd
   }
   
   # for each point get local reachability density 
@@ -56,8 +54,8 @@ lof_fun <- function(data, minpts) {
 }
 
 n <- 4
-trial_data <- matrix(rnorm(n*2), nrow = n)
-# trial_data <- matrix(c(4, 0, 10, 6, 1, 2, 3, 8), nrow = 4)
+# trial_data <- matrix(rnorm(n*2), nrow = n)
+trial_data <- matrix(c(4, 0, 10, 6, 1, 2, 3, 8), nrow = 4)
 lof_fun(trial_data, n/2)
 lof(trial_data, n/2, cores = 1)
 
