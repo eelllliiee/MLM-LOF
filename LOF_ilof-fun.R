@@ -13,6 +13,14 @@ ilof_fun <- function(previous, new, minpts) {
   updated_lrds <- previous$`local reachability densities` 
   updated_lofs <- previous$`local outlier factors`
   
+  # non sequentially 
+  
+  
+  
+  
+  
+  
+  
   # sequentially insert each new point and adjust LOFs
   for (i in 1:nrow(new)) {
     
@@ -49,7 +57,13 @@ ilof_fun <- function(previous, new, minpts) {
     
     ### part 2: other things to change ###
     
-    
+    # find reverse neighbours of new point 
+    # (where column of new distance mat is unequal to column of old)
+    print(dim(as.matrix(dist(previous$points))))
+    print(index)
+    print(as.matrix(dist(previous$points))[,index])
+    rnns <- which(as.matrix(dist(previous$points))[,index] != distances[,index])
+    print(rnns)
     
   }
   
