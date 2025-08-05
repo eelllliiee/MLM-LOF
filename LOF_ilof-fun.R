@@ -17,33 +17,47 @@ ilof_fun <- function(previous, new, minpts) {
   
   # append new points to old points
   updated_data <- rbind(updated_data, new) 
-  no_new <- nrow(updated_data)
-  no_old <- no_new - nrow(new)
+  no_new <- nrow(updated_data) # how many points now 
+  no_old <- no_new - nrow(new) # how many points previously 
   
-  # new distances between points 
-  distances <- as.matrix(dist(updated_data))
+  # new distances between points & update matrix of reach-distances
+  # adjustments based on impact of new point made later  
+  updated_rds <- distances <- as.matrix(dist(updated_data))
   
-  # retrieve knns and k-distances for all points
+  # retrieve/update knns and k-distances for all points
   knn_results <- get.knnx(data = updated_data, 
                           query = updated_data, 
                           k = minpts + 1) 
   updated_knns <- knn_results$nn.index[ , -1] # store knns
   updated_kds <- knn_results$nn.dist[ , minpts + 1] # store kds 
-
-  # update matrix of reach-distances. 
-  # adjustments based on impact of new point made later  
-  updated_rds <- distances
-  # here, only compute reach-distances from new point to its knns
-  #   knns: new rows of knns: updated_knns[no_old : no_new]
-  c1 <- rep((no_old + 1): no_new, each = ncol(updated_knns)) 
-  c2 <- as.vector(t(updated_knns[(no_old + 1): no_new, ])) 
-  neighs <- cbind(c2, c1) # every neighbour combination
-  print(neighs)
-  for (i in 1:nrow(neighs)) {
-    updated_rds[neighs[i, 1], neighs[i, 2]] <- updated_kds[neighs[i, 2]]
+  
+  
+  ##### phase 2: corrections #####
+  
+  # find all reverse neighbours of new points 
+  # ie rows of knn that have index of new points in them 
+  # [ ,1] is to get first column of result (row-column)
+  # unique to find unique rows, sort to get in order  
+  rknns <- sort(unique(which(matrix(updated_knns %in% ((no_old + 1):no_new), dim(updated_knns)), arr.ind = T)[ ,1]))
+  
+  # k-distances have already been updated 
+  
+  # updating reach-distances for all rknns and points in their neighbourhood
+  #   HERE: MAKE MORE EFFICIENT IN FUTURE 
+  update_rd <- rknns 
+  for (i in update_rd) {
+    neighs <- updated_knns[i, ]
+    for (j in neighs) {
+      updated_rds[j, i] <- updated_kds[i]
+      if (i %in% updated_knns[j, ]) {
+        update_rd <- c(update_rd, j)
+      }
+    }
   }
   
   print(updated_rds)
+  
+  print("here")
   
   
   # sequentially insert each new point and adjust LOFs
