@@ -47,7 +47,11 @@ ilof_fun <- function(previous, new, minpts) {
   update_rd <- rknns 
   for (i in update_rd) {
     neighs <- updated_knns[i, ]
+    print(paste("for point:", i, sep = " "))
+    print(i)
     for (j in neighs) {
+      print(paste("we update reach distance (", j, ",", i, ")", sep = " "))
+      print(paste("equal to k-dist of", i, "=", updated_kds[i], sep = " "))
       updated_rds[j, i] <- updated_kds[i]
       if (i %in% updated_knns[j, ]) {
         update_rd <- c(update_rd, j)
@@ -55,61 +59,27 @@ ilof_fun <- function(previous, new, minpts) {
     }
   }
   
-  print(updated_rds)
+  # updating local reachability densities for all affected points 
+  update_lrd <- sort(unique(update_rd))
+  for (i in update_lrd) {
+    updated_lrds[i] <- mean(updated_rds[i, updated_knns[i, ]])^(-1)
+    update_lrd <- c(update_lrd, which(updated_knns == i, arr.ind = T)[ , 1])
+  }
   
-  print("here")
-  
-  
-  # sequentially insert each new point and adjust LOFs
-  for (i in 1:nrow(new)) {
-    
-    ### part 1: insert new point ### 
-    
-    # append new data point to previous points 
-    #updated_data <- rbind(updated_data, matrix(new[i, ], nrow = 1))
-    #index <- nrow(updated_data) # label new point 
-    # new distances between points 
-    #distances <- as.matrix(dist(updated_data))
-    
-    # retrieve k-nearest neighbours and k-distance of point  
-    # knn_results <- get.knnx(data = updated_data, 
-                            # query = matrix(new[i, ], nrow = 1), 
-                            # k = minpts + 1) # one row results
-    # k-distance of new point, append to k-distances 
-    # updated_kds[index] <- knn_results$nn.dist[minpts + 1]
-    # k-nearest neighbours of point, append to neighbours 
-    # updated_knns <- rbind(updated_knns, knn_results$nn.index[-1])
-    
-    # find k-distances of nearest neighbours 
-    updated_kds[updated_knns[index,]] <- 
-      t(apply(distances, 1, 
-              sort))[updated_knns[index,], minpts+1]
-    
-    # get reach-distances of new point to neighbours 
-    updated_rds <- distances
-    c1 <- rep(nrow(updated_data), ncol(updated_knns)) # points (left)
-    c2 <- as.vector(t(updated_knns[nrow(updated_data),])) # points (right) in neighbourhood of left
-    neighs <- cbind(c2, c1) # every neighbour combination
-    for (i in 1:nrow(neighs)) {
-      updated_rds[neighs[i,1], neighs[i,2]] <- updated_kds[neighs[i,2]]
-    }
-    
-    ### part 2: other things to change ###
-    
-    # find reverse neighbours of new point 
-    # (where column of new distance mat is unequal to column of old)
-    #print(dim(as.matrix(dist(previous$points))))
-    #print(index)
-    #print(as.matrix(dist(previous$points))[,index])
-    #rnns <- which(as.matrix(dist(previous$points))[,index] != distances[,index])
-    #print(rnns)
-    
+  # updating local outlier factors for all affected points 
+  update_lof <- sort(unique(update_lrd))
+  for(i in update_lof) {
+    updated_lofs[i] <- mean(updated_lrds[updated_knns[i, ]])/updated_lrds[i]
   }
   
   return(list("points" = updated_data, 
               "neighbours" = updated_knns,
               "k_distances" = updated_kds,
-              "reach-distances" = updated_rds))
+              "reach-distances" = updated_rds, 
+              "local reachability densities" = updated_lrds, 
+              "local outlier factors" = updated_lofs
+              )
+         )
 }
 
 trial_data <- matrix(c(4, 0, 10, 6, 1, 2, 3, 8), nrow = 4)
