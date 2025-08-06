@@ -29,12 +29,17 @@ ilof_fun <- function(previous, new, minpts) {
   # new distances between points & update matrix of reach-distances
   # only update reach distances TO new points (because previously unknown)
   # adjustments based on impact of new point made later  
-  updated_rds <- distances <- as.matrix(dist(updated_data))
+  updated_rds <- distances <- as.matrix(dist(updated_data)) 
   updated_rds[1:no_old, 1:no_old] <- previous$`reach-distances`
-  for (i in (no_old + 1): no_new) {
-    for (j in updated_knns[i, ]) {
-      updated_rds[j, i] <- max(dist(rbind(updated_data[i, ], updated_data[j, ])), updated_kds[i])
-    }
+  # ^ set up such that we keep all old rds values, 
+  # and for new points we set rds to be euclidean distances for now 
+  
+  c1 <- rep((no_old + 1):no_new, each = ncol(updated_knns)) 
+  c2 <- as.vector(t(updated_knns[(no_old + 1):no_new, ])) 
+  neighs <- cbind(c2, c1) 
+  for (i in 1:nrow(neighs)) {
+    pair <- neighs[i,]
+    updated_rds[pair[1], pair[2]] <- updated_kds[pair[2]]
   }
   
   ##### phase 2: corrections #####
