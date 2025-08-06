@@ -23,6 +23,7 @@ ilof_fun <- function(previous, new, minpts) {
   # new distances between points & update matrix of reach-distances
   # adjustments based on impact of new point made later  
   updated_rds <- distances <- as.matrix(dist(updated_data))
+  updated_rds[1:no_old, 1:no_old] <- previous$`reach-distances`
   
   # retrieve/update knns and k-distances for all points
   knn_results <- get.knnx(data = updated_data, 
@@ -87,3 +88,7 @@ old <- lof_fun(trial_data, 2)
 new <- matrix(c(5, 7, 5, 7), nrow = 2)
 
 ilof_fun(old, new, 2)
+all.equal(lof_fun(rbind(trial_data, new), 2), ilof_fun(old, new, 2))
+
+ilof_fun(old, new, 2)$`local outlier factors`
+lof_fun(rbind(trial_data, new), 2)$`local outlier factors`
