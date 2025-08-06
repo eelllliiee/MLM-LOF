@@ -53,16 +53,19 @@ ilof_fun <- function(previous, new, minpts) {
   # k-distances have already been updated 
   
   # updating reach-distances for all rknns and points in their neighbourhood
-  #   HERE: MAKE MORE EFFICIENT IN FUTURE 
   update_rd <- rknns 
-  for (i in update_rd) {
-    neighs <- updated_knns[i, ]
-    updated_rds[ , i] <- distances[ , i]
-    for (j in neighs) {
-      updated_rds[j, i] <- updated_kds[i]
-      if (i %in% updated_knns[j, ]) {
-        update_rd <- c(update_rd, j)
-      }
+
+  # for each affected point make the reach-distances to that point the euclidean distances 
+  updated_rds[ , update_rd] <- distances[ , update_rd]
+  # then for each point whose k-distance changes 
+  c1 <- rep(update_rd, each = ncol(updated_knns)) 
+  c2 <- as.vector(t(updated_knns[update_rd, ])) # find its neighbours 
+  grid <- cbind(c1, c2)
+  for (rownum in 1:nrow(grid)) {
+    row <- grid[rownum, ]
+    updated_rds[row[2], row[1]] <- updated_kds[row[1]]
+    if (row[1] %in% updated_knns[row[2], ]) {
+      update_rd <- c(update_rd, row[2])
     }
   }
   
