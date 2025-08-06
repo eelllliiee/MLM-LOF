@@ -1,6 +1,5 @@
 library(FNN)
 library(dplyr)
-library(ggplot2)
 library(Rlof)
 
 # incremental local outlier factor algorithm
@@ -13,17 +12,12 @@ ilof_fun <- function(previous, new, minpts) {
   updated_lrds <- previous$`local reachability densities` 
   updated_lofs <- previous$`local outlier factors`
   
-  ##### non sequentially: phase 1: insertion #####
+  ##### phase 1: insertion #####
   
   # append new points to old points
   updated_data <- rbind(updated_data, new) 
   no_new <- nrow(updated_data) # how many points now 
   no_old <- no_new - nrow(new) # how many points previously 
-  
-  # new distances between points & update matrix of reach-distances
-  # adjustments based on impact of new point made later  
-  updated_rds <- distances <- as.matrix(dist(updated_data))
-  updated_rds[1:no_old, 1:no_old] <- previous$`reach-distances`
   
   # retrieve/update knns and k-distances for all points
   knn_results <- get.knnx(data = updated_data, 
@@ -31,7 +25,17 @@ ilof_fun <- function(previous, new, minpts) {
                           k = minpts + 1) 
   updated_knns <- knn_results$nn.index[ , -1] # store knns
   updated_kds <- knn_results$nn.dist[ , minpts + 1] # store kds 
-  
+
+  # new distances between points & update matrix of reach-distances
+  # only update reach distances TO new points (because previously unknown)
+  # adjustments based on impact of new point made later  
+  updated_rds <- distances <- as.matrix(dist(updated_data))
+  updated_rds[1:no_old, 1:no_old] <- previous$`reach-distances`
+  for (i in (no_old + 1): no_new) {
+    for (j in updated_knns[i, ]) {
+      updated_rds[j, i] <- max(dist(rbind(updated_data[i, ], updated_data[j, ])), updated_kds[i])
+    }
+  }
   
   ##### phase 2: corrections #####
   
@@ -48,11 +52,8 @@ ilof_fun <- function(previous, new, minpts) {
   update_rd <- rknns 
   for (i in update_rd) {
     neighs <- updated_knns[i, ]
-    print(paste("for point:", i, sep = " "))
-    print(i)
+    updated_rds[ , i] <- distances[ , i]
     for (j in neighs) {
-      print(paste("we update reach distance (", j, ",", i, ")", sep = " "))
-      print(paste("equal to k-dist of", i, "=", updated_kds[i], sep = " "))
       updated_rds[j, i] <- updated_kds[i]
       if (i %in% updated_knns[j, ]) {
         update_rd <- c(update_rd, j)
