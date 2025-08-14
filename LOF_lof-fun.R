@@ -41,7 +41,8 @@ lof_fun <- function(data, minpts) {
   } # take the average local reachability density of every k-distance neighbour of the point, 
     # then divide by the local reachability density of the point 
   
-  return(list("neighbours" = knns, 
+  return(list("points" = data, 
+              "neighbours" = knns, 
               "k_distances" = kds, 
               "reach-distances" = rds, 
               "local reachability densities" = lrds, 
@@ -50,8 +51,9 @@ lof_fun <- function(data, minpts) {
          )
 }
 
-n <- 8
+n <- 100
 trial_data <- matrix(rnorm(n*2), nrow = n)
 # trial_data <- matrix(c(4, 0, 10, 6, 1, 2, 3, 8), nrow = 4)
 lof_fun(trial_data, n/2)
 Rlof::lof(trial_data, n/2)
+all.equal(lof_fun(trial_data, n/2)$`local outlier factors`, Rlof::lof(trial_data, n/2))

@@ -49,7 +49,7 @@ ilof_fun <- function(previous, new, minpts) {
   # [ ,1] is to get first column of result (row-column)
   # unique to find unique rows, sort to get in order  
   rknns <- sort(unique(which(matrix(updated_knns %in% ((no_old + 1):no_new), dim(updated_knns)), arr.ind = T)[ ,1]))
-  
+
   # k-distances have already been updated 
   
   # updating reach-distances for all rknns and points in their neighbourhood
@@ -60,14 +60,33 @@ ilof_fun <- function(previous, new, minpts) {
   # then for each point whose k-distance changes 
   c1 <- rep(update_rd, each = ncol(updated_knns)) 
   c2 <- as.vector(t(updated_knns[update_rd, ])) # find its neighbours 
-  grid <- cbind(c1, c2)
-  for (rownum in 1:nrow(grid)) {
-    row <- grid[rownum, ]
+  grid1 <- cbind(c1, c2)
+  
+  #a <- system.time({
+  for (rownum in 1:nrow(grid1)) {
+    row <- grid1[rownum, ]
     updated_rds[row[2], row[1]] <- updated_kds[row[1]]
-    if (row[1] %in% updated_knns[row[2], ]) {
-      update_rd <- c(update_rd, row[2])
-    }
+    # if (row[1] %in% updated_knns[row[2], ]) {
+      # update_rd <- c(update_rd, row[2])
+    # }
   }
+  #})
+  #print(a)
+  
+  #b <- system.time({
+  # make grid 2 
+  # neighbours of reverse neighbours 
+  neigh_rn <- rep(unique(grid1[, 2]), each = ncol(updated_knns)) 
+  # their neighbours
+  n_neigh_rn <- as.vector(t(updated_knns[unique(grid1[, 2]), ])) 
+  # grid of swapped pairs 
+  grid2 <- data.frame(cbind(n_neigh_rn, neigh_rn))
+  names(grid2) <- c("c1", "c2")
+  # mutual neighbours (ie j is neighbour of i and i is neighbour of j)
+  common <- merge(data.frame(grid1), data.frame(grid2))
+  update_rd <- c(update_rd, common[, 2]) # keep j 
+  #})
+  #print(b)
   
   # updating local reachability densities for all affected points 
   update_lrd <- sort(unique(update_rd))
