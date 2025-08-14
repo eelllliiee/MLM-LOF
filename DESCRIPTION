@@ -4,6 +4,10 @@ Version: 0.0.0.9000
 Authors@R: 
     person("Elisabeth", "Filippini", , "emf25@ic.ac.uk", role = c("aut", "cre"),
            comment = c(ORCID = "YOUR-ORCID-ID"))
+Imports: 
+    FNN
+    dplyr
+    magritteR
 Description: Local Outlier Factor (LOF) (Breunig et al., 2000) and Incremental Local Outlier Factor (ILOF) (Pokrajac et al., 2007).
 License: use_mit_license()
 Encoding: UTF-8
