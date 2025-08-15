@@ -1,6 +1,6 @@
 #' @export
 
-lof_fun <- function(data, minpts) {.
+lof_fun <- function(data, minpts) {
 
   # retrieves k-nearest neighbours including itself
   knn_results <- get.knnx(data = data, query = data, k = minpts + 1)
