@@ -8,7 +8,7 @@
 #' @return A list
 #' @export
 #'
-#' @examples lof(matrix(runif(100*2), nrow = 100), 10)
+#' @examples lof_fun(matrix(runif(100*2), nrow = 100), 10)
 
 lof_fun <- function(data, minpts) {
 
@@ -25,7 +25,7 @@ lof_fun <- function(data, minpts) {
 
   # for each pair of points (1, 2) get reach-distance(1, 2)
   # set matrix of reach-distances as matrix of distances
-  rds <- as.matrix(dist(data))
+  rds <- as.matrix(stats::dist(data))
   c1 <- rep(1:nrow(knns), each = ncol(knns)) # points (left)
   c2 <- as.vector(t(knns)) # points (right) in neighbourhood of left
   neighs <- cbind(c2, c1) # every neighbour combination

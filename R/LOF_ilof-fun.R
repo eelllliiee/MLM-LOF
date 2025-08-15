@@ -9,7 +9,7 @@
 #' @return A list
 #' @export
 #'
-#' @examples ilof(lof(matrix(runif(100*2), nrow = 100), 10),
+#' @examples ilof_fun(lof_fun(matrix(runif(100*2), nrow = 100), 10),
 #'  matrix(runif(100*2), nrow = 100), 10)
 ilof_fun <- function(previous, new, minpts) {
 
@@ -37,7 +37,7 @@ ilof_fun <- function(previous, new, minpts) {
   # new distances between points & update matrix of reach-distances
   # only update reach distances TO new points (because previously unknown)
   # adjustments based on impact of new point made later
-  updated_rds <- distances <- as.matrix(dist(updated_data))
+  updated_rds <- distances <- as.matrix(stats::dist(updated_data))
   updated_rds[1:no_old, 1:no_old] <- previous$`reach-distances`
   # ^ set up such that we keep all old rds values,
   # and for new points we set rds to be euclidean distances for now
