@@ -1,4 +1,5 @@
 # incremental local outlier factor algorithm
+
 #' Title
 #'
 #' @param previous Results from running LOF (or ILOF) on previous data (a list)

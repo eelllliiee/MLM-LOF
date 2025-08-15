@@ -1,8 +1,14 @@
-#' @param data The data (a matrix)
+# local outlier factor algorithm
+
+#' Title
 #'
+#' @param data The data (a matrix)
 #' @param minpts Neighbourhood size (an integer)
 #'
+#' @return A list
 #' @export
+#'
+#' @examples lof(matrix(runif(100*2), nrow = 100), 10)
 
 lof_fun <- function(data, minpts) {
 
