@@ -1,3 +1,7 @@
+#' @param data
+#'
+#' @param minpts
+#'
 #' @export
 
 lof_fun <- function(data, minpts) {

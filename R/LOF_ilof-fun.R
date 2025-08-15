@@ -1,4 +1,14 @@
 # incremental local outlier factor algorithm
+#' Title
+#'
+#' @param previous
+#' @param new
+#' @param minpts
+#'
+#' @return
+#' @export
+#'
+#' @examples
 ilof_fun <- function(previous, new, minpts) {
 
   updated_data <- previous$points # points
