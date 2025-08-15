@@ -1,11 +1,11 @@
 # incremental local outlier factor algorithm
 #' Title
 #'
-#' @param previous
-#' @param new
-#' @param minpts
+#' @param previous Results from running LOF (or ILOF) on previous data (a list)
+#' @param new New data (a matrix)
+#' @param minpts Neighbourhood size (an integer)
 #'
-#' @return
+#' @return A list
 #' @export
 #'
 #' @examples

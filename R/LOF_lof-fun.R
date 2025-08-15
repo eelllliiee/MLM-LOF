@@ -1,6 +1,6 @@
-#' @param data
+#' @param data The data (a matrix)
 #'
-#' @param minpts
+#' @param minpts Neighbourhood size (an integer)
 #'
 #' @export
 
