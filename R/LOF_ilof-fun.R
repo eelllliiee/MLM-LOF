@@ -8,7 +8,8 @@
 #' @return A list
 #' @export
 #'
-#' @examples
+#' @examples ilof(lof(matrix(runif(100*2), nrow = 100), 10),
+#'  matrix(runif(100*2), nrow = 100), 10)
 ilof_fun <- function(previous, new, minpts) {
 
   updated_data <- previous$points # points
