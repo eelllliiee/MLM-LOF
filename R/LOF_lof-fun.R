@@ -3,7 +3,7 @@
 lof_fun <- function(data, minpts) {
 
   # retrieves k-nearest neighbours including itself
-  knn_results <- get.knnx(data = data, query = data, k = minpts + 1)
+  knn_results <- FNN::get.knnx(data = data, query = data, k = minpts + 1)
 
   # for each point get k-distance neighbourhood
   knns <- knn_results$nn.index[ , -1] # minus point itself

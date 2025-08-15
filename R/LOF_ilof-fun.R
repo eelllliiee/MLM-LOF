@@ -16,7 +16,7 @@ ilof_fun <- function(previous, new, minpts) {
   no_old <- no_new - nrow(new) # how many points previously
 
   # retrieve/update knns and k-distances for all points
-  knn_results <- get.knnx(data = updated_data,
+  knn_results <- FNN::get.knnx(data = updated_data,
                           query = updated_data,
                           k = minpts + 1)
   updated_knns <- knn_results$nn.index[ , -1] # store knns
