@@ -2,11 +2,21 @@
 
 #' Title
 #'
-#' @param data The data (a matrix)
-#' @param minpts Neighbourhood size (an integer)
+#' @param data The data (a matrix of numerical values)
+#' @param minpts Neighbourhood size k (an integer)
 #'
-#' @return A list
+#' @return A list with:
+#' \describe{
+#'  \item{points}{The initial data}
+#'  \item{neighbours}{A matrix indicating whether the point in column j is within the k-nearest neighbours of the point in row i (1) or not (0)}
+#'  \item{k_distances}{A vector of the k-distances for each point: how far away from the point p is the k-th nearest point to p?
+#'  \item{reach-distances}{A matrix giving the reach-distance from the point in row i to the point in column j. This is defined as the maximum of the Euclidean distance between the points and the k-distance of the destination point.}
+#'  \item{local reachability densities}{A vector of the local reachability density of each point: the inverse of the average reach-distance from the point to its nearest neighbours.}
+#'  \item{local outlier factors}{A vector of the LOF scores of each point: the average ratio of k-neighbouring LRDs to the point's LRD.}
+#' }
 #' @export
+#'
+#' @references M.M. Breunig, H.P. Kriegel, R.T. Ng and J. Sander. LOF: Identifying Density Based Local Outliers, In Proceedings of the ACM SIGMOD Conference, Dallas, TX, May 2000.
 #'
 #' @examples lof_fun(matrix(runif(100*2), nrow = 100), 10)
 
